@@ -1,0 +1,22 @@
+<odoo>
+
+    <!-- ACTION -->
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Library Books</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <!-- ROOT MENU -->
+    <menuitem id="menu_library_root"
+              name="Library"
+              sequence="10"/>
+
+    <!-- CHILD MENU -->
+    <menuitem id="menu_library_books"
+              name="Books"
+              parent="menu_library_root"
+              action="action_library_book"
+              sequence="10"/>
+
+</odoo>

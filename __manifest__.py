@@ -4,10 +4,13 @@
     'summary': 'Simple Library Management Module',
     'author': 'Name',
     'category': 'Education',
-    'depends': ['base'],
+    'depends': ['base','mail'],
     'data': [
         'security/ir.model.access.csv',
         'views/views.xml',
+        'views/menu.xml',
+        'views/library_extension.xml',
+        
     ],
     'installable': True,
     'application': True,

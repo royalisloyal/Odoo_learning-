@@ -1,54 +1,192 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Tree View -->
-    <record id="view_library_book_tree" model="ir.ui.view">
-        <field name="name">library.book.tree</field>
+    <!--    LIST VIEW (ODOO 19)-->
+
+    <record id="view_library_book_list" model="ir.ui.view">
+        <field name="name">library.book.list</field>
         <field name="model">library.book</field>
         <field name="arch" type="xml">
-            <list>
+
+            <list decoration-danger="state == 'unavailable'"
+                  decoration-success="state == 'available'">
+
+                <!-- ✔ BASIC -->
                 <field name="name"/>
-                <field name="author"/>
-                <field name="category"/>
-                <field name="price"/>
+                <field name="author_ids" widget="many2many_tags"/>
+                <field name="isbn"/>
+                <field name="category_id"/>
+
+                <!--  STOCK -->
+                <field name="available_copies"/>
+                <field name="total_copies"/>
+
+                <!-- COST -->
+                <field name="cost_price"/>
+
+                <!--  STATUS -->
+                <field name="state" widget="badge"/>
+
             </list>
         </field>
     </record>
 
-    <!-- Form View -->
+
+    <!-- FORM VIEW (FIXED) -->
+
     <record id="view_library_book_form" model="ir.ui.view">
         <field name="name">library.book.form</field>
         <field name="model">library.book</field>
         <field name="arch" type="xml">
+
             <form>
+
+                <!-- HEADER -->
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+
                 <sheet>
+
+                    <!-- BUTTON (SAFE)-->
+
+                    <div class="oe_button_box">
+                        <button name="action_view_borrows"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-exchange">
+
+                            <!--  must exist in model -->
+                            <field name="borrow_count" widget="statinfo"/>
+                        </button>
+                    </div>
+
+
+                    <!-- IMAGE -->
+                    <field name="cover_image" widget="image" class="oe_avatar"/>
+
+
+                    <!-- TITLE -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                        <h3>
+                            <field name="author_ids" widget="many2many_tags"/>
+                        </h3>
+                    </div>
+
+
+                    <!-- GROUP -->
                     <group>
-                        <field name="name"/>
-                        <field name="author"/>
-                        <field name="category"/>
-                        <field name="price"/>
+                        <group string="Details">
+                            <field name="isbn"/>
+                            <field name="category_id"/>
+                            <field name="publisher"/>
+                            <!--  REMOVE if not in model -->
+                            <!-- <field name="publish_date"/> -->
+                        </group>
+
+                        <group string="Stock">
+                            <field name="total_copies"/>
+                            <field name="available_copies"/>
+                            <!-- <field name="active"/> -->
+                        </group>
                     </group>
+
+
+                    <!--NOTEBOOK-->
+
+                    <notebook>
+
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Lines">
+
+                            
+                            <!-- must match child model field -->
+                            <field name="line_ids">
+
+                                <list editable="bottom">
+
+                                    <!--  must exist in library.book.line -->
+                                    <field name="amount"/>
+
+                                </list>
+
+                            </field>
+
+                        </page>
+
+                    </notebook>
+
                 </sheet>
+
+                <!-- chatter requires inherit mail.thread -->
+                <chatter/>
+
             </form>
         </field>
     </record>
 
-    <!-- Action -->
-    <record id="action_library_book" model="ir.actions.act_window">
-        <field name="name">Library Books</field>
-        <field name="res_model">library.book</field>
-        <field name="view_mode">list,form</field>
-    </record>
 
-    <!-- Menu -->
-    <menuitem id="menu_library_root"
-              name="Library"
-              sequence="10"/>
+    <!-- KANBAN VIEW -->
 
-    <menuitem id="menu_library_books"
-              name="Books"
-              parent="menu_library_root"
-              action="action_library_book"
-              sequence="10"/>
+   <record id="view_library_book_kanban" model="ir.ui.view">
+    <field name="name">library.book.kanban</field>
+    <field name="model">library.book</field>
+    <field name="arch" type="xml">
+
+        <kanban class="o_kanban_small_column">
+
+            <templates>
+                <t t-name="card">
+
+                    <div class="oe_kanban_global_click o_kanban_card">
+
+                        <!-- IMAGE -->
+                        <div style="text-align:center; margin-bottom:10px;">
+                            <field name="cover_image" widget="image"
+                                   class="oe_kanban_avatar"
+                                   options="{'size': [100, 100]}"/>
+                        </div>
+
+                        <!-- TITLE -->
+                        <strong style="font-size:16px;">
+                            <field name="name"/>
+                        </strong>
+
+                        <!-- AUTHOR -->
+                        <div>
+                            <field name="author_ids" widget="many2many_tags"/>
+                        </div>
+
+                        <!-- ISBN -->
+                        <div>
+                            <small>ISBN: <field name="isbn"/></small>
+                        </div>
+
+                        <!-- STOCK INFO -->
+                        <div style="margin-top:8px;">
+                            <span>Total: <field name="total_copies"/></span> |
+                            <span>Available: <field name="available_copies"/></span>
+                        </div>
+
+                        <!-- STATUS -->
+                        <div style="margin-top:6px;">
+                            <field name="state" widget="badge"/>
+                        </div>
+
+                    </div>
+
+                </t>
+            </templates>
+
+        </kanban>
+
+    </field>
+</record>
 
 </odoo>

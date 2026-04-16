@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="library_book_form_inherit" model="ir.ui.view">
+
+        <field name="name">library.book.inherit.form</field>
+        <field name="model">library.book</field>
+        <field name="inherit_id" ref="library_management.view_library_book_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='available_copies']" position="after">
+                <field name="last_borrowed_date"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo> 
